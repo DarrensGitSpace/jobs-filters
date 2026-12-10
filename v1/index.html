@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Builder jobs in London – version 1 – Find a job</title>
+  <style>
+/* Find a job – mobile filters takeover prototype
+   GOV.UK Design System look, plain CSS, no build step. */
+
+:root {
+  --text: #0b0c0c;
+  --secondary-text: #484949;
+  --brand: #1d70b8;
+  --link: #1a65a6;
+  --link-hover: #0f385c;
+  --border: #cecece;
+  --focus: #ffdd00;
+  --surface: #f4f8fb;
+  --surface-border: #8eb8dc;
+  --green: #0f7a52;
+  --green-hover: #0c6142;
+  --green-shadow: #083d29;
+  --grey-button: #f3f2f1;
+  --grey-button-hover: #dbdad9;
+  --grey-shadow: #929191;
+  --white: #ffffff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: "GDS Transport", arial, sans-serif;
+  font-size: 19px;
+  line-height: 1.32;
+  color: var(--text);
+  background: var(--white);
+}
+body.is-locked { overflow: hidden; }
+
+a { color: var(--link); }
+a:hover { color: var(--link-hover); }
+
+.container { max-width: 640px; margin: 0 auto; padding: 0 15px; }
+
+.visually-hidden {
+  position: absolute !important; width: 1px !important; height: 1px !important;
+  margin: 0 !important; padding: 0 !important; overflow: hidden !important;
+  clip: rect(0 0 0 0) !important; clip-path: inset(50%) !important;
+  white-space: nowrap !important; border: 0 !important;
+}
+
+/* Focus – GOV.UK yellow */
+a:focus-visible, .link-button:focus-visible, .acc__button:focus-visible, .close:focus-visible, .remove:focus-visible {
+  outline: 3px solid transparent;
+  background: var(--focus);
+  box-shadow: 0 -2px var(--focus), 0 4px var(--text);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.skip-link { position: absolute; left: -9999px; top: 0; padding: 10px 15px; background: var(--focus); color: var(--text); z-index: 10; }
+.skip-link:focus { left: 0; }
+
+/* Header, service name and phase banner (GOV.UK brand refresh) */
+.header { background: var(--brand); color: var(--white); }
+.header__logo { display: inline-block; padding: 16px 0 12px; color: var(--white); }
+.header__logo svg { display: block; position: relative; top: -3px; margin-bottom: 2px; }
+.service { background: var(--surface); border-bottom: 1px solid var(--surface-border); }
+.service .container { padding-top: 15px; padding-bottom: 15px; font-weight: 700; }
+.phase-banner { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 16px; }
+.tag { display: inline-block; flex: none; padding: 2px 8px 3px; font-size: 16px; color: #651b1b; background: #f4d7d7; }
+
+/* Search */
+.search { background: var(--brand); padding: 22px 0 26px; }
+.search .container { display: flex; flex-direction: column; gap: 8px; }
+.search__label { color: var(--white); font-size: 24px; line-height: 1.25; font-weight: 700; }
+.search__label + .input { margin-bottom: 10px; }
+.search .button { margin-top: 8px; }
+
+/* Form controls */
+.input, .select {
+  font: inherit; color: var(--text); background: var(--white);
+  height: 44px; padding: 5px 10px; border: 2px solid var(--text); border-radius: 0;
+}
+.input { width: 100%; }
+.input:focus, .select:focus { outline: 3px solid var(--focus); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--text); }
+
+/* Buttons */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 8px 10px 7px;
+  font: inherit; line-height: 1.2; text-decoration: none; text-align: center;
+  border: 2px solid transparent; border-radius: 0; cursor: pointer;
+  -webkit-appearance: none; appearance: none;
+}
+.button--block { width: 100%; }
+.button--primary { background: var(--green); color: var(--white); box-shadow: 0 2px 0 var(--green-shadow); }
+.button--primary:hover { background: var(--green-hover); }
+.button--secondary { background: var(--grey-button); color: var(--text); box-shadow: 0 2px 0 var(--grey-shadow); }
+.button--secondary:hover { background: var(--grey-button-hover); }
+.button:active { transform: translateY(2px); box-shadow: none; }
+.button:focus-visible {
+  outline: 3px solid transparent; border-color: var(--focus);
+  background: var(--focus); color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--focus), 0 2px 0 var(--text);
+}
+
+.badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 26px; height: 26px; padding: 0 7px; border-radius: 13px;
+  background: var(--text); color: var(--white); font-size: 16px; font-weight: 700;
+}
+
+.link-button {
+  all: unset; cursor: pointer; color: var(--link);
+  text-decoration: underline; text-underline-offset: 3px;
+  font-size: 16px; line-height: 22px;
+}
+.link-button:hover { color: var(--link-hover); }
+
+/* Results page */
+.main { padding-top: 20px; padding-bottom: 40px; display: flex; flex-direction: column; gap: 18px; }
+.heading-l { margin: 0; font-size: 32px; line-height: 1.1; }
+.heading-m { margin: 0; font-size: 24px; line-height: 1.25; }
+.body { margin: 0; }
+.list { margin: 0; padding-left: 22px; }
+.row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.rule { width: 100%; border: 0; border-top: 1px solid var(--border); margin: 0; }
+
+.applied__title { margin: 0 0 8px; font-size: 19px; }
+.applied__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.remove {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  min-height: 36px; padding: 4px 10px; border: 1px solid var(--text);
+  font-size: 16px; line-height: 1.25; background: var(--white);
+}
+.remove:hover { background: var(--grey-button); }
+.remove svg { flex: none; }
+
+/* ---------- Filters takeover ---------- */
+.takeover {
+  /* full-screen takeover */
+  position: fixed; inset: 0;
+  width: 100%; height: 100%; max-width: 100%; max-height: 100%;
+  margin: 0; padding: 0; border: 0;
+  background: var(--white); color: var(--text);
+  overflow: hidden;
+}
+.takeover[open] { display: flex; }
+.takeover::backdrop { background: rgba(11, 12, 12, 0.5); }
+
+/* on larger screens show it as a panel instead of a full takeover */
+@media (min-width: 641px) {
+  .takeover { left: auto; width: 480px; border-left: 1px solid var(--border); }
+}
+
+.takeover__form { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 0; }
+
+.takeover__header {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 15px 14px; padding-top: max(16px, env(safe-area-inset-top));
+  border-bottom: 1px solid var(--border); background: var(--white);
+}
+.takeover__title { margin: 0; font-size: 27px; line-height: 1.2; }
+.takeover__title:focus { outline: none; }
+
+.close {
+  all: unset; box-sizing: border-box; flex: none; cursor: pointer;
+  width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+  border: 2px solid var(--text); background: var(--white); color: var(--text);
+}
+.close:hover { background: var(--grey-button); }
+
+.takeover__body {
+  flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain; padding: 14px 15px 24px;
+}
+.takeover__intro { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
+.hint { margin: 0; font-size: 16px; line-height: 22px; color: var(--secondary-text); }
+
+.takeover__footer {
+  flex: none; border-top: 1px solid var(--border); background: var(--white);
+  padding: 12px 15px 18px; padding-bottom: max(18px, env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 8px rgba(11, 12, 12, 0.12);
+}
+.takeover__count { margin: 0 0 12px; font-size: 16px; line-height: 20px; font-weight: 700; }
+.takeover__actions { display: flex; gap: 15px; }
+.takeover__actions .button { flex: 1; }
+
+/* Accordion */
+.acc { border-top: 1px solid var(--border); }
+.accordion { border-bottom: 1px solid var(--border); }
+.acc__heading { margin: 0; font-size: 19px; }
+.acc__button {
+  all: unset; box-sizing: border-box; cursor: pointer; width: 100%;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  min-height: 56px; padding: 14px 0;
+}
+.acc__text { display: flex; flex-direction: column; gap: 3px; }
+.acc__title { font-size: 19px; line-height: 25px; font-weight: 700; color: var(--link); }
+.acc__button:hover .acc__title { color: var(--link-hover); text-decoration: underline; }
+.acc__button:focus-visible .acc__title { color: var(--text); }
+.acc__summary { font-size: 16px; line-height: 20px; font-weight: 400; color: var(--text); }
+.acc__summary:empty { display: none; }
+.acc__chevron {
+  flex: none; width: 28px; height: 28px; border: 1px solid var(--link); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; color: var(--link);
+}
+.acc__chevron svg { transition: transform 0.15s ease; }
+.acc__button[aria-expanded="true"] .acc__chevron svg { transform: rotate(180deg); }
+.acc__button:focus-visible .acc__chevron { border-color: var(--text); color: var(--text); }
+.acc__panel { padding: 4px 0 18px; }
+.acc__panel[hidden] { display: none; }
+.acc__hint { margin: 0 0 16px; font-size: 16px; line-height: 22px; color: var(--secondary-text); }
+
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+
+/* GOV.UK-style checkboxes and radios */
+.ctl { position: relative; min-height: 40px; padding-left: 40px; margin-bottom: 10px; }
+.ctl:last-child { margin-bottom: 0; }
+.ctl input {
+  position: absolute; left: -2px; top: -2px; width: 44px; height: 44px;
+  margin: 0; opacity: 0; cursor: pointer; z-index: 1;
+}
+.ctl label { display: block; padding: 8px 15px 5px; cursor: pointer; touch-action: manipulation; }
+.ctl label::before {
+  content: ""; position: absolute; left: 0; top: 0; width: 40px; height: 40px;
+  border: 2px solid var(--text); background: var(--white);
+}
+.ctl--checkbox label::after {
+  content: ""; position: absolute; top: 11px; left: 9px; width: 23px; height: 12px;
+  transform: rotate(-45deg); border: solid var(--text); border-width: 0 0 5px 5px;
+  opacity: 0;
+}
+.ctl--radio label::before { border-radius: 50%; }
+.ctl--radio label::after {
+  content: ""; position: absolute; top: 10px; left: 10px; width: 20px; height: 20px;
+  border-radius: 50%; background: var(--text); opacity: 0;
+}
+.ctl input:checked + label::after { opacity: 1; }
+.ctl input:focus-visible + label::before { border-width: 4px; box-shadow: 0 0 0 3px var(--focus); }
+
+.field + .field { margin-top: 20px; }
+.field label { display: block; margin-bottom: 5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
+@media (forced-colors: active) {
+  .ctl input:checked + label::after { background: CanvasText; border-color: CanvasText; }
+}
+</style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+
+  <header class="header">
+    <div class="container">
+      <span class="header__logo"><svg focusable="false" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 60" height="30" width="162" fill="currentcolor" aria-label="GOV.UK"><title>GOV.UK</title><g><circle cx="20" cy="17.6" r="3.7"/><circle cx="10.2" cy="23.5" r="3.7"/><circle cx="3.7" cy="33.2" r="3.7"/><circle cx="31.7" cy="30.6" r="3.7"/><circle cx="43.3" cy="17.6" r="3.7"/><circle cx="53.2" cy="23.5" r="3.7"/><circle cx="59.7" cy="33.2" r="3.7"/><path d="M33.1,9.8c.2-.1.3-.3.5-.5l4.6,2.4v-6.8l-4.6,1.5c-.1-.2-.3-.3-.5-.5l1.9-5.9h-6.7l1.9,5.9c-.2.1-.3.3-.5.5l-4.6-1.5v6.8l4.6-2.4c.1.2.3.3.5.5l-2.6,8c-.9,2.8,1.2,5.7,4.1,5.7h0c3,0,5.1-2.9,4.1-5.7l-2.6-8ZM37,37.9s-3.4,3.8-4.1,6.1c2.2,0,4.2-.5,6.4-2.8l-.7,8.5c-2-2.8-4.4-4.1-5.7-3.8.1,3.1.5,6.7,5.8,7.2,3.7.3,6.7-1.5,7-3.8.4-2.6-2-4.3-3.7-1.6-1.4-4.5,2.4-6.1,4.9-3.2-1.9-4.5-1.8-7.7,2.4-10.9,3,4,2.6,7.3-1.2,11.1,2.4-1.3,6.2,0,4,4.6-1.2-2.8-3.7-2.2-4.2.2-.3,1.7.7,3.7,3,4.2,1.9.3,4.7-.9,7-5.9-1.3,0-2.4.7-3.9,1.7l2.4-8c.6,2.3,1.4,3.7,2.2,4.5.6-1.6.5-2.8,0-5.3l5,1.8c-2.6,3.6-5.2,8.7-7.3,17.5-7.4-1.1-15.7-1.7-24.5-1.7h0c-8.8,0-17.1.6-24.5,1.7-2.1-8.9-4.700-13.9-7.3-17.5l5-1.8c-.5,2.5-.6,3.7,0,5.3.8-.8,1.6-2.3,2.2-4.5l2.4,8c-1.5-1-2.6-1.7-3.9-1.7,2.3,5,5.2,6.2,7,5.9,2.3-.4,3.3-2.4,3-4.2-.5-2.4-3-3.1-4.2-.2-2.2-4.6,1.6-6,4-4.6-3.7-3.7-4.2-7.1-1.2-11.1,4.2,3.2,4.3,6.4,2.4,10.9,2.5-2.8,6.3-1.3,4.9,3.2-1.8-2.7-4.1-1-3.7,1.6.3,2.3,3.3,4.1,7,3.8,5.4-.5,5.7-4.2,5.8-7.2-1.3-.2-3.7,1-5.7,3.8l-.7-8.5c2.2,2.3,4.2,2.7,6.4,2.8-.7-2.3-4.1-6.1-4.1-6.1h10.6,0Z"/></g><circle cx="226" cy="36" r="7.3" fill="#00ffe0"/><path d="M93.94 41.25c.4 1.81 1.2 3.21 2.21 4.62 1 1.4 2.21 2.41 3.61 3.21s3.21 1.2 5.22 1.2 3.61-.4 4.82-1c1.4-.6 2.41-1.4 3.21-2.410.8-1 1.4-2.01 1.61-3.01s.4-2.01.4-3.01v.14h-10.86v-7.02h20.07v24.08h-8.03v-5.56c-.6.8-1.38 1.61-2.19 2.41-.8.8-1.81 1.2-2.81 1.81-1 .4-2.21.8-3.41 1.2s-2.41.4-3.81.4a18.56 18.56 0 0 1-14.65-6.63c-1.6-2.01-3.01-4.41-3.81-7.02s-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83a20.45 20.45 0 0 1 19.46-13.65c3.21 0 4.01.2 5.82.8 1.81.4 3.61 1.2 5.02 2.01 1.61.8 2.81 2.01 4.01 3.21s2.21 2.61 2.81 4.21l-7.63 4.41c-.4-1-1-1.81-1.61-2.61-.6-.8-1.4-1.4-2.21-2.01-.8-.6-1.81-1-2.81-1.4-1-.4-2.21-.4-3.61-.4-2.01 0-3.81.4-5.22 1.2-1.4.8-2.61 1.81-3.61 3.21s-1.61 2.81-2.21 4.62c-.4 1.81-.6 3.71-.6 5.42s.8 5.22.8 5.22Zm57.8-27.9c3.21 0 6.22.6 8.63 1.81 2.41 1.2 4.82 2.81 6.62 4.82S170.2 24.39 171 27s1.4 5.62 1.4 8.83-.4 6.02-1.4 8.83-2.41 5.02-4.01 7.02-4.01 3.61-6.62 4.82-5.42 1.81-8.63 1.81-6.22-.6-8.63-1.81-4.82-2.81-6.42-4.82-3.21-4.41-4.01-7.02-1.4-5.62-1.4-8.83.4-6.02 1.4-8.83 2.41-5.02 4.01-7.02 4.01-3.61 6.42-4.82 5.42-1.81 8.63-1.81Zm0 36.73c1.81 0 3.61-.4 5.02-1s2.61-1.81 3.61-3.01 1.81-2.81 2.21-4.41c.4-1.81.8-3.61.8-5.62 0-2.21-.2-4.21-.8-6.02s-1.2-3.21-2.21-4.62c-1-1.2-2.21-2.21-3.61-3.01s-3.21-1-5.02-1-3.61.4-5.02 1c-1.4.8-2.61 1.81-3.61 3.01s-1.81 2.81-2.21 4.62c-.4 1.81-.8 3.61-.8 5.62 0 2.41.2 4.21.8 6.02.4 1.81 1.2 3.21 2.21 4.41s2.21 2.21 3.61 3.01c1.4.8 3.21 1 5.02 1Zm36.32 7.96-12.24-44.15h9.83l8.43 32.77h.4l8.23-32.77h9.83L200.3 58.04h-12.24Zm74.14-7.96c2.18 0 3.51-.6 3.51-.6 1.2-.6 2.01-1 2.81-1.81s1.4-1.81 1.81-2.81a13 13 0 0 0 .8-4.01V13.9h8.63v28.15c0 2.41-.4 4.62-1.4 6.62-.8 2.01-2.21 3.61-3.61 5.02s-3.41 2.41-5.62 3.21-4.62 1.2-7.02 1.2-5.02-.4-7.02-1.2c-2.21-.8-4.01-1.81-5.62-3.21s-2.81-3.01-3.61-5.02-1.4-4.21-1.4-6.62V13.9h8.63v26.95c0 1.61.2 3.01.8 4.01.4 1.2 1.2 2.21 2.01 2.81.8.8 1.81 1.4 2.81 1.81 0 0 1.34.6 3.51.6Zm34.22-36.18v18.92l15.65-18.92h10.82l-15.03 17.32 16.03 26.83h-10.21l-11.44-20.21-5.62 6.22v13.99h-8.83V13.9"/></svg></span>
+    </div>
+  </header>
+  <div class="service"><div class="container">Find a job</div></div>
+
+  <div class="container">
+    <div class="phase-banner">
+      <strong class="tag">Prototype</strong>
+      <span>This is a prototype. It is not a real service.</span>
+    </div>
+  </div>
+
+  <form class="search" action="#" onsubmit="return false">
+    <div class="container">
+      <label class="search__label" for="q">What job are you looking for?</label>
+      <input class="input" id="q" name="q" type="text" value="Builder">
+      <label class="search__label" for="loc">City or postcode</label>
+      <input class="input" id="loc" name="loc" type="text" value="London">
+      <button type="submit" class="button button--primary button--block">Search</button>
+    </div>
+  </form>
+
+  <main id="main" class="container main">
+    <h1 class="heading-l">0 Builder jobs in London</h1>
+
+    <button type="button" class="button button--secondary button--block filter-open" id="open-filters" aria-haspopup="dialog">
+      <svg width="20" height="18" viewBox="0 0 20 18" aria-hidden="true" focusable="false"><path d="M1 2H19M4 9H16M8 16H12" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" fill="none"/></svg>
+      <span>Filter jobs</span>
+      <span class="badge" id="filter-badge" hidden></span>
+    </button>
+
+    <div class="applied" id="applied" hidden>
+      <h2 class="applied__title">Filters applied</h2>
+      <ul class="applied__list" id="applied-list"></ul>
+    </div>
+
+    <div class="row">
+      <label for="pp">Show</label>
+      <select id="pp" class="select"><option>10</option><option>25</option><option>50</option></select>
+      <span>jobs per page</span>
+    </div>
+    <div class="row">
+      <label for="sort">Sort by</label>
+      <select id="sort" class="select"><option>Most relevant</option><option>Newest</option><option>Closest</option></select>
+    </div>
+
+    <hr class="rule">
+    <h2 class="heading-m">There are no matching results</h2>
+    <p class="body">Improve your search results by:</p>
+    <ul class="list">
+      <li>removing filters</li>
+    </ul>
+  </main>
+
+  <!-- Filters takeover -->
+  <dialog class="takeover" id="filters" aria-labelledby="filters-title">
+    <form class="takeover__form" id="filters-form" method="dialog" novalidate>
+      <div class="takeover__header">
+        <h1 class="takeover__title" id="filters-title" tabindex="-1">Filter jobs</h1>
+        <button type="button" class="close" id="close-filters" aria-label="Close filters">
+          <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 3L17 17M17 3L3 17" stroke="currentColor" stroke-width="3" stroke-linecap="square" fill="none"/></svg>
+        </button>
+      </div>
+
+      <div class="takeover__body">
+        <div class="takeover__intro">
+          <p class="hint">Builder jobs in London</p>
+          <button type="button" class="link-button" id="toggle-all" aria-expanded="false">Show all<span class="visually-hidden"> filter sections</span></button>
+        </div>
+
+        <div class="accordion" id="sections"><!-- built by app.js --></div>
+      </div>
+
+      <div class="takeover__footer">
+        <p class="takeover__count" id="selected-count" aria-live="polite"></p>
+        <div class="takeover__actions">
+          <button type="submit" class="button button--primary" id="apply-filters">Apply filters</button>
+          <button type="button" class="button button--secondary" id="clear-filters">Clear filters</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+/* Find a job – mobile filters takeover prototype.
+   Plain JavaScript, no dependencies.
+
+   Behaviour:
+   - "Filter jobs" opens a full-screen takeover (a modal <dialog>).
+   - Changes are only kept when you press "Apply filters".
+   - The X button or the Escape key closes without saving changes.
+   - "Clear filters" empties every filter in the takeover (press Apply to keep that).
+   - Applied filters show on the results page as tags you can remove. */
+
+(function () {
+  'use strict';
+
+  var SECTIONS = [
+    { id: 'category', title: 'Category', type: 'checkbox', options: [
+      'Administration and business', 'Animal', 'Arts and media', 'Construction',
+      'Education and childcare', 'Engineering and manufacturing', 'Environment and agriculture',
+      'Healthcare', 'Hospitality and travel', 'Instructing and coaching', 'Legal', 'Public services'
+    ] },
+    { id: 'pattern', title: 'Working pattern', type: 'checkbox', options: ['Remote', 'On-site', 'Hybrid', 'Field-based'] },
+    { id: 'distance', title: 'Distance', type: 'radio', options: [
+      'Less than 1 mile', 'Up to 3 miles', 'Up to 5 miles', 'Up to 10 miles',
+      'Up to 20 miles', 'Up to 40 miles', 'Show me all'
+    ] },
+    { id: 'posted', title: 'Posting date', type: 'radio', options: ['Since yesterday', 'Last 3 days', 'Last 7 days', 'Last 14 days'] },
+    { id: 'salary', title: 'Salary range', type: 'checkbox', options: [
+      'Up to £10,000', '£10,000 to £30,000', '£30,000 to £60,000',
+      '£60,000 to £80,000', '£80,000 to £100,000', 'Over £100,000'
+    ] },
+    { id: 'contract', title: 'Contract type', type: 'checkbox', options: ['Permanent', 'Temporary', 'Contract', 'Apprenticeship'] },
+    { id: 'hours', title: 'Hours', type: 'checkbox', options: ['Full-time', 'Part-time'] },
+    { id: 'dc', title: 'Disability Confident', type: 'checkbox',
+      hint: 'Disability Confident is a government scheme. It encourages employers to recruit and retain disabled people and those with long term health conditions.',
+      options: ['Disability Confident employers only'] },
+    { id: 'words', title: 'Include or exclude words', type: 'text', fields: [
+      { id: 'include', html: '<strong>Include</strong> all these words', label: 'Include' },
+      { id: 'exclude', html: '<strong>Exclude</strong> all these words', label: 'Exclude' }
+    ] }
+  ];
+
+  // Sections open by default when the takeover first opens
+  var DEFAULT_OPEN = ['pattern', 'distance'];
+
+  // Filters already applied when the page loads (matches the screenshot)
+  var applied = { pattern: ['On-site', 'Hybrid', 'Field-based'] };
+
+  var dialog = document.getElementById('filters');
+  var form = document.getElementById('filters-form');
+  var sectionsEl = document.getElementById('sections');
+  var openBtn = document.getElementById('open-filters');
+  var closeBtn = document.getElementById('close-filters');
+  var clearBtn = document.getElementById('clear-filters');
+  var toggleAllBtn = document.getElementById('toggle-all');
+  var countEl = document.getElementById('selected-count');
+  var badgeEl = document.getElementById('filter-badge');
+  var appliedEl = document.getElementById('applied');
+  var appliedList = document.getElementById('applied-list');
+  var titleEl = document.getElementById('filters-title');
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  var CHEVRON = '<svg width="12" height="8" viewBox="0 0 12 8" aria-hidden="true" focusable="false"><path d="M1 1L6 6L11 1" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>';
+  var CROSS = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+
+  /* ---------- Build the takeover ---------- */
+  function buildSections() {
+    sectionsEl.innerHTML = SECTIONS.map(function (s) {
+      var panelId = 'panel-' + s.id;
+      var btnId = 'acc-' + s.id;
+      var body = '';
+
+      if (s.hint) body += '<p class="acc__hint" id="hint-' + s.id + '">' + esc(s.hint) + '</p>';
+
+      if (s.type === 'text') {
+        body += s.fields.map(function (f) {
+          var id = 'words-' + f.id;
+          return '<div class="field"><label for="' + id + '">' + f.html + '</label>' +
+            '<input class="input" type="text" id="' + id + '" name="' + f.id + '" autocomplete="off" spellcheck="false"></div>';
+        }).join('');
+      } else {
+        body += '<fieldset' + (s.hint ? ' aria-describedby="hint-' + s.id + '"' : '') + '>' +
+          '<legend class="visually-hidden">' + esc(s.title) + '</legend>' +
+          s.options.map(function (o, i) {
+            var id = s.id + '-' + i;
+            return '<div class="ctl ctl--' + s.type + '">' +
+              '<input type="' + s.type + '" id="' + id + '" name="' + s.id + '" value="' + esc(o) + '">' +
+              '<label for="' + id + '">' + esc(o) + '</label></div>';
+          }).join('') +
+          '</fieldset>';
+      }
+
+      return '<div class="acc" data-section="' + s.id + '">' +
+        '<h2 class="acc__heading">' +
+          '<button type="button" class="acc__button" id="' + btnId + '" aria-expanded="false" aria-controls="' + panelId + '">' +
+            '<span class="acc__text"><span class="acc__title">' + esc(s.title) + '</span>' +
+            '<span class="acc__summary" data-summary></span></span>' +
+            '<span class="acc__chevron">' + CHEVRON + '</span>' +
+          '</button>' +
+        '</h2>' +
+        '<div class="acc__panel" id="' + panelId + '" hidden>' + body + '</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- Reading and writing filter state ---------- */
+  function readForm() {
+    var state = {};
+    SECTIONS.forEach(function (s) {
+      if (s.type === 'text') {
+        s.fields.forEach(function (f) {
+          var v = form.elements[f.id].value.trim();
+          if (v) state[f.id] = [v];
+        });
+      } else {
+        var picked = Array.prototype.filter.call(
+          form.querySelectorAll('input[name="' + s.id + '"]'),
+          function (el) { return el.checked; }
+        ).map(function (el) { return el.value; });
+        if (picked.length) state[s.id] = picked;
+      }
+    });
+    return state;
+  }
+
+  function writeForm(state) {
+    SECTIONS.forEach(function (s) {
+      if (s.type === 'text') {
+        s.fields.forEach(function (f) { form.elements[f.id].value = (state[f.id] || [''])[0]; });
+      } else {
+        var vals = state[s.id] || [];
+        form.querySelectorAll('input[name="' + s.id + '"]').forEach(function (el) {
+          el.checked = vals.indexOf(el.value) !== -1;
+        });
+      }
+    });
+    updateCounts();
+  }
+
+  function countState(state) {
+    return Object.keys(state).reduce(function (n, k) { return n + state[k].length; }, 0);
+  }
+
+  function plural(n) {
+    return n === 0 ? 'No filters selected' : n === 1 ? '1 filter selected' : n + ' filters selected';
+  }
+
+  /* Update the "3 selected" line under each section heading and the footer count */
+  function updateCounts() {
+    var state = readForm();
+    SECTIONS.forEach(function (s) {
+      var el = sectionsEl.querySelector('[data-section="' + s.id + '"] [data-summary]');
+      var text = '';
+      if (s.type === 'radio') {
+        text = (state[s.id] || [])[0] || '';
+      } else if (s.type === 'text') {
+        var n = s.fields.filter(function (f) { return state[f.id]; }).length;
+        text = n ? n + ' added' : '';
+      } else {
+        var c = (state[s.id] || []).length;
+        text = c ? c + ' selected' : '';
+      }
+      el.textContent = text;
+    });
+    countEl.textContent = plural(countState(state));
+  }
+
+  /* ---------- Accordion ---------- */
+  function setOpen(id, open) {
+    var btn = document.getElementById('acc-' + id);
+    var panel = document.getElementById('panel-' + id);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    panel.hidden = !open;
+  }
+
+  function allOpen() {
+    return SECTIONS.every(function (s) {
+      return document.getElementById('acc-' + s.id).getAttribute('aria-expanded') === 'true';
+    });
+  }
+
+  function syncToggleAll() {
+    var open = allOpen();
+    toggleAllBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    toggleAllBtn.firstChild.nodeValue = open ? 'Hide all' : 'Show all';
+  }
+
+  sectionsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('.acc__button');
+    if (!btn) return;
+    var id = btn.id.replace('acc-', '');
+    setOpen(id, btn.getAttribute('aria-expanded') !== 'true');
+    syncToggleAll();
+  });
+
+  toggleAllBtn.addEventListener('click', function () {
+    var open = !allOpen();
+    SECTIONS.forEach(function (s) { setOpen(s.id, open); });
+    syncToggleAll();
+  });
+
+  form.addEventListener('change', updateCounts);
+  form.addEventListener('input', function (e) {
+    if (e.target.type === 'text') updateCounts();
+  });
+
+  /* ---------- Opening and closing the takeover ---------- */
+  var openedOnce = false;
+
+  function openFilters() {
+    writeForm(applied); // start from what is currently applied
+    if (!openedOnce) {
+      DEFAULT_OPEN.forEach(function (id) { setOpen(id, true); });
+      syncToggleAll();
+      openedOnce = true;
+    }
+    if (typeof dialog.showModal === 'function') {
+      dialog.showModal();
+    } else {
+      dialog.setAttribute('open', ''); // very old browsers
+    }
+    document.body.classList.add('is-locked');
+    dialog.querySelector('.takeover__body').scrollTop = 0;
+    titleEl.focus();
+  }
+
+  function closeFilters() {
+    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  dialog.addEventListener('close', function () {
+    document.body.classList.remove('is-locked');
+    openBtn.focus(); // return focus to the button that opened it
+  });
+
+  openBtn.addEventListener('click', openFilters);
+  closeBtn.addEventListener('click', closeFilters); // discard changes
+
+  clearBtn.addEventListener('click', function () {
+    writeForm({});
+    countEl.textContent = 'All filters cleared. Press Apply filters to update results.';
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    applied = readForm();
+    renderApplied();
+    closeFilters();
+  });
+
+  /* ---------- Results page: badge and applied filter tags ---------- */
+  function labelFor(key, value) {
+    var words = SECTIONS[SECTIONS.length - 1];
+    var field = words.fields.filter(function (f) { return f.id === key; })[0];
+    return field ? field.label + ': ' + value : value;
+  }
+
+  function renderApplied() {
+    var n = countState(applied);
+    badgeEl.hidden = n === 0;
+    badgeEl.innerHTML = n + '<span class="visually-hidden"> ' + (n === 1 ? 'filter' : 'filters') + ' applied</span>';
+
+    var items = [];
+    Object.keys(applied).forEach(function (key) {
+      applied[key].forEach(function (value) {
+        var text = labelFor(key, value);
+        items.push('<li><button type="button" class="remove" data-key="' + esc(key) + '" data-value="' + esc(value) + '">' +
+          '<span><span class="visually-hidden">Remove filter: </span>' + esc(text) + '</span>' + CROSS + '</button></li>');
+      });
+    });
+    appliedList.innerHTML = items.join('');
+    appliedEl.hidden = items.length === 0;
+  }
+
+  appliedList.addEventListener('click', function (e) {
+    var btn = e.target.closest('.remove');
+    if (!btn) return;
+    var key = btn.getAttribute('data-key');
+    var value = btn.getAttribute('data-value');
+    applied[key] = (applied[key] || []).filter(function (v) { return v !== value; });
+    if (!applied[key].length) delete applied[key];
+    renderApplied();
+    // keep focus somewhere sensible after the tag disappears
+    var next = appliedList.querySelector('.remove');
+    (next || openBtn).focus();
+  });
+
+  /* ---------- Start ---------- */
+  buildSections();
+  renderApplied();
+})();
+</script>
+</body>
+</html>
